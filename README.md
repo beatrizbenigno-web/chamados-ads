@@ -69,3 +69,43 @@ Resposta esperada:
 ```json
 {"mensagem": "API de chamados em funcionamento"}
 ```
+
+## Endpoints
+
+| Método | Rota | Descrição | Resposta |
+|---|---|---|---|
+| GET | `/` | Rota inicial | `200` com `{"mensagem": "API de chamados em funcionamento"}` |
+| POST | `/chamados` | Cadastra um chamado | `201` com o chamado criado |
+| GET | `/chamados` | Lista todos os chamados | `200` com um array JSON (`[]` se vazio) |
+| GET | `/chamados/{id}` | Consulta um chamado pelo id | `200` com o chamado, ou `404` com `{"mensagem": "Chamado não encontrado"}` |
+
+Os dados ficam em memória e são perdidos ao reiniciar o servidor.
+
+## Exemplo de cadastro
+
+Requisição:
+
+```
+POST http://127.0.0.1:5000/chamados
+Content-Type: application/json
+
+{
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media"
+}
+```
+
+Resposta (`201 Created`):
+
+```json
+{
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "id": 1,
+  "prioridade": "media",
+  "solicitante": "Ana",
+  "status": "aberto",
+  "titulo": "Impressora sem conexão"
+}
+```

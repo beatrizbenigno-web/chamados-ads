@@ -1,0 +1,24 @@
+@api_base = http://127.0.0.1:5000
+
+### 0 Rota inicial
+GET {{api_base}}/
+
+### 1 Lista todos
+GET {{api_base}}/chamados
+
+### Cria chamado
+POST {{api_base}}/chamados
+Content-Type: application/json
+
+{
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media"
+}
+
+### 3 Busca chamado por id
+GET {{api_base}}/chamados/1
+
+### Busca id que não existe
+GET {{api_base}}/chamados/99
