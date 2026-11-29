@@ -109,3 +109,45 @@ Resposta (`201 Created`):
   "titulo": "Impressora sem conexão"
 }
 ```
+## Como testar
+
+Com o servidor rodando (`uv run flask run`), reinicie-o antes de testar para a lista começar vazia e os ids em 1.
+
+**Opção 1: arquivo `request.http`** (extensão REST Client do VS Code)
+
+O repositório inclui o arquivo `request.http` com todas as requisições. Abra-o no VS Code e clique em **Send Request** acima de cada uma.
+
+**Opção 2: curl**
+
+```bash
+# Rota inicial: 200
+curl -i http://localhost:5000/
+
+# Lista vazia: 200 e []
+curl -i http://localhost:5000/chamados
+
+# Cadastro: 201
+curl -i -X POST http://localhost:5000/chamados \
+  -H "Content-Type: application/json" \
+  -d '{"titulo": "Impressora sem conexão", "descricao": "A impressora do laboratório não aparece na rede.", "solicitante": "Ana", "prioridade": "media"}'
+
+# Consulta por id existente: 200
+curl -i http://localhost:5000/chamados/1
+
+# Consulta por id inexistente: 404
+curl -i http://localhost:5000/chamados/99
+```
+
+No Windows PowerShell, use `curl.exe` no lugar de `curl`. As aspas do JSON do `POST` costumam dar problema nele, então para o cadastro prefira o `request.http` ou o Postman.
+
+**Opção 3: Postman**
+
+Envie as requisições para `http://localhost:5000`. No `POST /chamados`, escolha **Body > raw > JSON** e use o JSON do exemplo de cadastro.
+
+## Execução no Codespaces
+
+```bash
+uv run flask --app app run --host=0.0.0.0 --port=5000
+```
+
+Nesse caso, use o endereço público da porta 5000 no lugar de `http://localhost:5000`.
