@@ -6,7 +6,7 @@ GET {{api_base}}/
 ### 1 Lista todos
 GET {{api_base}}/chamados
 
-### Cria chamado
+### 2 Cria chamado
 POST {{api_base}}/chamados
 Content-Type: application/json
 
@@ -20,5 +20,17 @@ Content-Type: application/json
 ### 3 Busca chamado por id
 GET {{api_base}}/chamados/1
 
-### Busca id que não existe
+### 4 Busca id que não existe
 GET {{api_base}}/chamados/99
+
+### 5 Edita chamado
+PUT {{api_base}}/chamados/1
+Content-Type: application/json
+
+{
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana Maria",
+  "prioridade": "media",
+  "status": "em_andamento"
+}
