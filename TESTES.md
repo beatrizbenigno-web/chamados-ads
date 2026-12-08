@@ -178,6 +178,7 @@ Testes executados pela Swagger UI (`http://127.0.0.1:5000/apidocs/`) com o servi
 
 - **Operação executada:** `PUT /chamados/8`, `DELETE /chamados/8` e `GET /chamados` (verificação final)
 - **JSON enviado no `PUT /chamados/8`:**
+O corpo é enviado porque o `PUT` exige JSON, mas, como o id `8` não existe, a API não o aplica em nenhum registro.
 
 ```json
 {
