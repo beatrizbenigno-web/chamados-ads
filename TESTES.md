@@ -195,4 +195,5 @@ Testes executados pela Swagger UI (`http://127.0.0.1:5000/apidocs/`) com o servi
 
 1: <img width="1084" height="598" alt="passo10-delete-idnãoexiste" src="https://github.com/user-attachments/assets/f98dee09-4c03-4115-9d79-ddda7ba1f1c5" />
 
-2: <img width="700" height="407" alt="passo10(2)-put-naoexiste" src="https://github.com/user-attachments/assets/f64b14cf-d68f-4ec5-9adf-b270971be0d8" />
+2:
+<img width="700" height="407" alt="passo10(2)-put-naoexiste" src="https://github.com/user-attachments/assets/f64b14cf-d68f-4ec5-9adf-b270971be0d8" />
