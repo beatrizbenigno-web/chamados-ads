@@ -70,17 +70,6 @@ Resposta esperada:
 {"mensagem": "API de chamados em funcionamento"}
 ```
 
-## Endpoints
-
-| Método | Rota | Descrição | Resposta |
-|---|---|---|---|
-| GET | `/` | Rota inicial | `200` com `{"mensagem": "API de chamados em funcionamento"}` |
-| POST | `/chamados` | Cadastra um chamado | `201` com o chamado criado |
-| GET | `/chamados` | Lista todos os chamados | `200` com um array JSON (`[]` se vazio) |
-| GET | `/chamados/{id}` | Consulta um chamado pelo id | `200` com o chamado, ou `404` com `{"mensagem": "Chamado não encontrado"}` |
-
-Os dados ficam em memória e são perdidos ao reiniciar o servidor.
-
 ## Exemplo de cadastro
 
 Requisição:
@@ -157,8 +146,8 @@ Nesse caso, use o endereço público da porta 5000 no lugar de `http://localhost
 
 Com o servidor em execução, acesse:
 
-- **Swagger UI:** `[http://127.0.0.1:5000/apidocs/](http://127.0.0.1:5000/apidocs/)`
-- **Especificação Swagger JSON:** `[http://127.0.0.1:5000/apispec_1.json](http://127.0.0.1:5000/apispec_1.json)`
+- **Swagger UI:** [http://127.0.0.1:5000/apidocs/](http://127.0.0.1:5000/apidocs/)
+- **Especificação Swagger JSON:** [http://127.0.0.1:5000/apispec_1.json](http://127.0.0.1:5000/apispec_1.json)
 
 ## Endpoints
 
@@ -208,11 +197,11 @@ Com o servidor rodando (`uv run flask run`), reinicie-o antes de testar para a l
 
 **Opção 1: Swagger UI (recomendado)**
 
-Acesse `[http://127.0.0.1:5000/apidocs/](http://127.0.0.1:5000/apidocs/)`, expanda a rota desejada, clique em **Try it out**, preencha os campos e clique em **Execute**.
+Acesse [http://127.0.0.1:5000/apidocs/](http://127.0.0.1:5000/apidocs/), expanda a rota desejada, clique em **Try it out**, preencha os campos e clique em **Execute**.
 
 **Opção 2: arquivo `request.http`** (extensão REST Client do VS Code)
 
-O repositório inclui o arquivo `request.http` com as requisições. Abra-o no VS Code e clique em **Send Request** acima de cada uma.
+O repositório inclui o arquivo `request.http` com requisições de exemplo. Abra-o no VS Code e clique em **Send Request** acima de cada uma.
 
 **Opção 3: curl**
 
@@ -243,7 +232,7 @@ curl -i -X DELETE http://localhost:5000/chamados/1
 curl -i http://localhost:5000/chamados/99
 ```
 
-No Windows PowerShell, use `curl.exe` no lugar de `curl`.
+No Windows PowerShell, use `curl.exe` no lugar de `curl`. As aspas do JSON costumam dar problema nele, então para o cadastro e a atualização prefira a Swagger UI ou o `request.http`.
 
 ## Registro de Testes
 
