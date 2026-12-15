@@ -69,6 +69,8 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Resultado esperado:** HTTP `404` e mensagem JSON informando que não foi encontrado.
 - **Status e resultado observados:** HTTP `404` com corpo `{"mensagem": "Chamado não encontrado"}`.
 - **Situação:** Sucesso
+  
+<img width="640" height="671" alt="PASSO 6 CONSULTA" src="https://github.com/user-attachments/assets/a4a39a35-258a-47da-b659-11d2ec06edf4" />
 
 ### ATUALIZAÇÃO
 - **Operação:** `PUT /chamados/9`
