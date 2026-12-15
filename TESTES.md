@@ -19,14 +19,14 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Resultado esperado:** HTTP `201`, com ID 1 e status inicial `"aberto"`.
 - **Status e resultado observados:** HTTP `201`
 - **Retorno (Chamado 1):**
-
-![CADASTRO](docs/1.png)
-
 - **Situação:** Sucesso
 
-### Após reiniciado + Consulta no: chamado.sqlite
+![](docs/1.png)
 
-![reiniciado](docs/2.png)
+
+## Após reiniciado + Consulta no: chamado.sqlite
+
+![](docs/2.png)
 
 ## PASSO 3 - Atualize esse chamado, reinicie a API e confira os novos dados.
 
@@ -39,8 +39,8 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 
 
 ## Após reiniciado + Consulta no: chamado.sqlite
-
- ![Consulta após reiniciar a API](docs/PASSO%203%20REINICIADO.png)
+ 
+ ![](docs/PASSO%203%20REINICIADO.png)
 
 ## PASSO 4 - Exclua o chamado, reinicie a API e confirme que a consulta retorna 404.
 
@@ -51,7 +51,9 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 
 ## REINICIADO + CONSULTA
 
-![Consulta após reiniciar a API](docs/PASSO%204CONSULTA%20EXCLUIDO.png)
+![](docs/PASSO%204%20EXCLUIDP.png)
+
+![](docs/PASSO%204CONSULTA%20EXCLUIDO.png)
 
 ## PASSO 5 - Confira que atualizar ou excluir um chamado não modifica os demais.
 
@@ -75,7 +77,7 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Situação:** Sucesso
 
 ### EXCLUSÃO
-- **Operação executada:** `DELETE /chamados/10`
-- **Resultado esperado:** HTTP `404` e mensagem JSON informando que não foi encontrado.
-- **Status e resultado observados:** HTTP `404` com corpo `{"mensagem": "Chamado não encontrado"}`.
+- **Operação executada:** `DELETE /chamados/1`
+- **Resultado esperado:** HTTP `204`, sem corpo.
+- **Status e resultado observados:** HTTP `204`, resposta sem corpo.
 - **Situação:** Sucesso
