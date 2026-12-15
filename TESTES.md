@@ -4,7 +4,7 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 
 ---
 
-### PASSO 1 — Listar sem registros
+## PASSO 1 — Listar sem registros
 
 - **Operação executada:** `GET /chamados`
 - **Resultado esperado:** HTTP `200` e array vazio `[]`.
@@ -13,66 +13,68 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 
 ---
 
-### PASSO 2 — Cadastre um chamado, reinicie a API e consulte o registro.
+## PASSO 2 — Cadastre um chamado, reinicie a API e consulte o registro.
 
 
 - **Resultado esperado:** HTTP `201`, com ID 1 e status inicial `"aberto"`.
 - **Status e resultado observados:** HTTP `201`
 - **Retorno (Chamado 1):**
 
-img
-
+![CADASTRO](docs/1.png)
 
 - **Situação:** Sucesso
 
 ### Após reiniciado + Consulta no: chamado.sqlite
 
-IMAGEM
+![reiniciado](docs/2.png)
 
-### PASSO 3 - Atualize esse chamado, reinicie a API e confira os novos dados.
+## PASSO 3 - Atualize esse chamado, reinicie a API e confira os novos dados.
 
 - **Operação:** `PUT /chamados/1` (Atualizar chamado)
 - **Resultado esperado:** HTTP `200`, com os campos `titulo`, `descricao`, `solicitante`, `prioridade` e `status` atualizados, preservando o ID `1`.
 - **Status e resultado observados:** HTTP `200`
 - **Retorno (Chamado 2):**
 
-img
+![](docs/PASSO%203.png)
 
 
-### Após reiniciado + Consulta no: chamado.sqlite
- IMG
+## Após reiniciado + Consulta no: chamado.sqlite
 
-### PASSO 4 - Exclua o chamado, reinicie a API e confirme que a consulta retorna 404.
+ ![Consulta após reiniciar a API](docs/PASSO%203%20REINICIADO.png)
+
+## PASSO 4 - Exclua o chamado, reinicie a API e confirme que a consulta retorna 404.
 
 - **Operação executada:** `DELETE /chamados/1`
 - **Resultado esperado:** HTTP `204`, sem corpo.
 - **Status e resultado observados:** HTTP `204`, resposta sem corpo.
 - **Situação:** Sucesso
 
-### REINICIADO + CONSULTA
+## REINICIADO + CONSULTA
 
-img
+![Consulta após reiniciar a API](docs/PASSO%204CONSULTA%20EXCLUIDO.png)
 
-### PASSO 5 - Confira que atualizar ou excluir um chamado não modifica os demais.
+## PASSO 5 - Confira que atualizar ou excluir um chamado não modifica os demais.
 
-IMG
+![](docs/PASSO%205.png)
 
-### PASSO 6 - Teste consulta, atualização e exclusão de IDs inexistentes.
+![](docs/PASSO%205%20CONSULTA%20BD.png)
 
-- CONSULTA: 
+## PASSO 6 - Teste consulta, atualização e exclusão de IDs inexistentes.
+
+### CONSULTA: 
 
 - **Operação executada:** `GET /chamados/7`
 - **Resultado esperado:** HTTP `404` e mensagem JSON informando que não foi encontrado.
 - **Status e resultado observados:** HTTP `404` com corpo `{"mensagem": "Chamado não encontrado"}`.
 - **Situação:** Sucesso
 
-- ATUALIZAÇÃO
+### ATUALIZAÇÃO
 - **Operação:** `PUT /chamados/9`
 - **Resultado esperado:** HTTP `404` e mensagem JSON informando que não foi encontrado.
 - **Status e resultado observados:** HTTP `404` com corpo `{"mensagem": "Chamado não encontrado"}`.
 - **Situação:** Sucesso
 
-- EXCLUSÃO
+### EXCLUSÃO
 - **Operação executada:** `DELETE /chamados/10`
 - **Resultado esperado:** HTTP `404` e mensagem JSON informando que não foi encontrado.
 - **Status e resultado observados:** HTTP `404` com corpo `{"mensagem": "Chamado não encontrado"}`.
