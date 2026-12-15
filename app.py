@@ -1,8 +1,21 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 from flasgger import Swagger
+
+from pathlib import Path
+from db import init_app, get_db
 
 #criando a aplicação Flask, ou seja, minha API
 app = Flask(__name__)
+
+#criar uma pasta para salvar o banco de dados
+#colocar o nome da pasta + arquivo de bd no config[DATASET]
+
+Path(app.instance_path).mkdir(parents=True, exist_ok=True) #essa linha cria a pasta instance, caso ela não exista
+
+app.config["DATABASE"] = str(Path(app.instance_path) / "chamados.sqlite")
+#inicializar a aplicação com o banco de dados
+init_app(app)
+
 
 #criar a interface da documentação da API
 swagger = Swagger(app, template={
@@ -17,15 +30,14 @@ swagger = Swagger(app, template={
 # configurando a API para retornar os caracteres especiais corretamente
 app.json.ensure_ascii = False
 
-"""
-Variáveis para salvar os dados do chamado == TEMPORÁRIO
-"""
-chamados = []
-proximo_id = 1
-
-# campos que o cliente pode alterar no PUT (o id nunca muda)
-campos_editaveis = ("titulo", "descricao", "solicitante", "status", "prioridade")
-
+def validar_dados(dados, campos):
+    if not isinstance(dados, dict):
+        return "Envie um objeto JSON"
+    for campo in campos:
+        valor = dados.get(campo, None)
+        if not isinstance(valor, str) or not valor.strip():
+            return f"O campo {campo} está vazio. Por favor, preencha"
+    return None
 '''
 Rotas da aplicação
 '''
@@ -85,25 +97,28 @@ def create_chamado():
             description: Chamado criado.
     """
 
-    # declara as variáveis
-    global chamados
-    global proximo_id
-
     #obtemos conteudo enviado via post -> lembrar de importar o request
-    chamado = request.get_json()
+    dados = request.get_json(silent=True)  #silent=True evita que o flask retorne erro caso não seja enviado um json
 
-    #adiciona o id e o status inicial do chamado
-    chamado ["id"] = proximo_id
-    chamado ["status"] = "aberto"
+    #validar os dados
+    erro = validar_dados(dados, ["titulo", "descricao", "solicitante", "prioridade"])
 
-    #adiciona o chamado na lista de chamados
-    chamados.append(chamado)
+    if erro: 
+        return {"mensagem": erro}, 400
 
-    #incrementa o proximo id
-    proximo_id += 1
+    db = get_db()
 
+    with db:
+      cursor = db.execute(
+            "INSERT INTO chamados (titulo, descricao, solicitante, prioridade)"
+            " VALUES (?, ?, ?, ?)",
+            (dados["titulo"].strip(), dados["descricao"].strip(), dados["solicitante"].strip(), dados["prioridade"].strip())
+        ) 
+
+    chamado = db.execute("SELECT * FROM chamados WHERE id = ?",(cursor.lastrowid,)).fetchone()
+    
     # retorna o chamado criado e o status code: 201
-    return chamado, 201
+    return dict(chamado), 201
 
 #aqui vamos criar a rota para listar todos os chamados
 
@@ -118,8 +133,9 @@ def read_chamados():
       200:
         description: Lista de chamados (vazia quando não há registros).
     """
-    global chamados
-    return chamados
+    db = get_db()
+    linhas = db.execute("SELECT * FROM chamados ORDER BY id").fetchall()
+    return [dict(linha) for linha in linhas], 200
 
 #nesse endpoint vamos criar a rota para buscar um chamado pelo id
 
@@ -141,11 +157,14 @@ def read_chamado_by_id(chamado_id):
       404:
         description: Chamado não encontrado.
     """
-    for chamado in chamados:
-        if chamado ["id"] == chamado_id:
-            return chamado, 200
+    db = get_db()
+    chamado = db.execute(
+        "SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
 
-    return {"mensagem": "Chamado não encontrado"}, 404
+    if chamado is None:
+        return {"mensagem": "Chamado não encontrado"}, 404
+
+    return dict(chamado), 200
 
 @app.put("/chamados/<int:chamado_id>")
 def update_chamado(chamado_id):
@@ -190,20 +209,36 @@ def update_chamado(chamado_id):
         description: Chamado não encontrado.
     """
     #1 - localizar o chamado que o us/cliente quer editar
-    for chamado in chamados:
-        if chamado["id"] == chamado_id:
-            # 2 - obter os dados enviados pelo cliente
-            dados = request.get_json()
+    dados = request.get_json(silent=True)
+    erro = validar_dados(
+        dados, ["titulo", "descricao", "solicitante", "prioridade", "status"]
+    )
 
-            # 3 - atualizar só os campos editáveis (o id e os outros chamados não mudam)
-            for campo in campos_editaveis:
-                if campo in dados:
-                    chamado[campo] = dados[campo]
+    if erro:
+        return {"mensagem": erro}, 400
 
-            #4 - retornar o resultado para o cliente
-            return chamado, 200
-        
-    return {"mensagem": "Chamado não encontrado"}, 404
+    db = get_db()
+    with db:
+        cursor = db.execute(
+            "UPDATE chamados "
+            "SET titulo = ?, descricao = ?, solicitante = ?, prioridade = ?, status = ? "
+            "WHERE id = ?",
+            (
+                dados["titulo"].strip(),
+                dados["descricao"].strip(),
+                dados["solicitante"].strip(),
+                dados["prioridade"].strip(),
+                dados["status"].strip(),
+                chamado_id,
+            ),
+        )
+
+    if cursor.rowcount == 0:
+        return {"mensagem": "Chamado não encontrado"}, 404
+
+    chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
+
+    return dict(chamado), 200
 
 @app.delete("/chamados/<int:chamado_id>")
 def delete_chamado(chamado_id):
@@ -225,12 +260,14 @@ def delete_chamado(chamado_id):
     """
    
    # localizar o chamado que o us/cliente quer deletar
-   for indice, chamado in enumerate(chamados):
-           if chamado ["id"] == chamado_id:
-               #2 - excluir o chamado da lista
-               # o pop remove o elemento da lista e retorna o elemento removido
-               chamados.pop(indice)
-               return "", 204
+   db = get_db()
+   with db:
+        cursor = db.execute(
+            "DELETE FROM chamados WHERE id = ?", (chamado_id,)
+        )
 
-   return {"mensagem": "Chamado não encontrado"}, 404
+   if cursor.rowcount == 0:
+        return {"mensagem": "Chamado não encontrado"}, 404
+
+   return "", 204
 
