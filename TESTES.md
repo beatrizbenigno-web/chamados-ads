@@ -35,12 +35,12 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Status e resultado observados:** HTTP `200`
 - **Retorno (Chamado 2):**
 
-![](docs/PASSO%203.png)
+![](docs/3.png)
 
 
 ## Após reiniciado + Consulta no: chamado.sqlite
  
- ![](docs/PASSO%203%20REINICIADO.png)
+![](docs/3R.png) 
 
 ## PASSO 4 - Exclua o chamado, reinicie a API e confirme que a consulta retorna 404.
 
@@ -49,18 +49,18 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Status e resultado observados:** HTTP `204`, resposta sem corpo.
 - **Situação:** Sucesso
 
-![](docs/PASSO%204%20EXCLUIDP.png)
+![](docs/4-1.png)
 
 
 ## REINICIADO + CONSULTA
 
-![](docs/PASSO%204CONSULTA%20EXCLUIDO.png)
+![](docs/4-2.png)
 
 ## PASSO 5 - Confira que atualizar ou excluir um chamado não modifica os demais.
 
-![](docs/PASSO%205.png)
+![](docs/5.png)
 
-![](docs/PASSO%205%20CONSULTA%20BD.png)
+![](docs/5-2.png)
 
 ## PASSO 6 - Teste consulta, atualização e exclusão de IDs inexistentes.
 
