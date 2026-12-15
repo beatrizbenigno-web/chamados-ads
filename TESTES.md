@@ -49,9 +49,10 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Status e resultado observados:** HTTP `204`, resposta sem corpo.
 - **Situação:** Sucesso
 
-## REINICIADO + CONSULTA
-
 ![](docs/PASSO%204%20EXCLUIDP.png)
+
+
+## REINICIADO + CONSULTA
 
 ![](docs/PASSO%204CONSULTA%20EXCLUIDO.png)
 
@@ -69,8 +70,6 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Resultado esperado:** HTTP `404` e mensagem JSON informando que não foi encontrado.
 - **Status e resultado observados:** HTTP `404` com corpo `{"mensagem": "Chamado não encontrado"}`.
 - **Situação:** Sucesso
-  
-<img width="640" height="671" alt="PASSO 6 CONSULTA" src="https://github.com/user-attachments/assets/a4a39a35-258a-47da-b659-11d2ec06edf4" />
 
 ### ATUALIZAÇÃO
 - **Operação:** `PUT /chamados/9`
@@ -79,7 +78,7 @@ Testes executados pela Swagger UI com os dados salvos em SQLite. Os ids usados s
 - **Situação:** Sucesso
 
 ### EXCLUSÃO
-- **Operação executada:** `DELETE /chamados/1`
-- **Resultado esperado:** HTTP `204`, sem corpo.
-- **Status e resultado observados:** HTTP `204`, resposta sem corpo.
+- **Operação executada:** `DELETE /chamados/10`
+- **Resultado esperado:** HTTP `404` e mensagem JSON informando que não foi encontrado.
+- **Status e resultado observados:** HTTP `404` com corpo `{"mensagem": "Chamado não encontrado"}`.
 - **Situação:** Sucesso
