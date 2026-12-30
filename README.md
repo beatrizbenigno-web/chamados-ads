@@ -60,33 +60,68 @@ Com o servidor em execução, acesse:
 
 | Método | Rota | Descrição | Resposta |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/` | Rota inicial | `200` com `{"mensagem": "API de chamados em funcionamento"}` |
-| `POST` | `/chamados` | Cadastra um chamado | `201` com o chamado criado, ou `400` se algum campo obrigatório estiver ausente ou vazio |
+| `GET` | `/` | Rota inicial | `200` com `{"message": "API de chamados em funcionamento"}` |
+| `POST` | `/chamados` | Cadastra um chamado | `201` com o chamado criado ou `400` para dados inválidos |
 | `GET` | `/chamados` | Lista todos os chamados | `200` com um array JSON (`[]` se vazio) |
-| `GET` | `/chamados/{id}` | Consulta um chamado pelo id | `200` com o chamado, ou `404` com `{"mensagem": "Chamado não encontrado"}` |
-| `PUT` | `/chamados/{id}` | Atualiza os campos editáveis de um chamado | `200` com o chamado atualizado, `400` se algum campo estiver ausente ou vazio, ou `404` com `{"mensagem": "Chamado não encontrado"}` |
-| `DELETE` | `/chamados/{id}` | Remove um chamado pelo id | `204` sem corpo, ou `404` com `{"mensagem": "Chamado não encontrado"}` |
+| `GET` | `/chamados/{id}` | Consulta um chamado pelo id | `200` com o chamado ou `404` se não encontrado` |
+| `PUT` | `/chamados/{id}` | Atualiza os campos editáveis de um chamado | `200` com o chamado atualizado, `400` para dados inválidos ou `404` se não encontrado. |
+| `DELETE` | `/chamados/{id}` | Remove um chamado pelo id | `204` sem corpo, ou `404` com `{"message": "Chamado não encontrado"}` |
 
 Os dados são armazenados localmente em SQLite (`instance/chamados.sqlite`) e permanecem salvos mesmo após reiniciar o servidor.
 
 ### Campos e validação
 
-- **`POST`:** `titulo`, `descricao`, `solicitante` e `prioridade` são obrigatórios e devem ser textos não vazios. O `id` é gerado pela API e o `status` inicial é `aberto`.
-- **`PUT`:** além desses quatro, o `status` também é obrigatório. O `id` não muda.
-- **Campo ausente ou vazio:** a API responde `400` com uma mensagem, por exemplo:
+- **Cadastro de chamados**: O cadastro é realizado pela rota POST /chamados.
+- Os seguintes campos são obrigatórios: titulo, descricao, solicitante e prioridade.
+- O ID é gerado automaticamente pelo banco de dados, e o status inicial é definido como aberto.
+- O cliente não deve enviar os campos id ou status no cadastro.
 
-```json
-{"mensagem": "O campo titulo está vazio. Por favor, preencha"}
-```
+- **Atualização**: A atualização é realizada pela rota PUT /chamados/{id}.
+- Os seguintes campos são obrigatórios: titulo, descricao, solicitante, status e prioridade.
+- O ID deve ser informado na URL e não pode ser alterado. Todos os campos obrigatórios devem ser enviados na atualização.
+
+- Nas operações de cadastro e atualização, a API verifica:
+Presença dos campos obrigatórios.
+Valores nulos.
+Tipos de dados incorretos.
+Textos vazios ou contendo somente espaços.
+Campos extras não são aceitos.
+
+- A API aceita somente os seguintes valores em `prioridade`: alta, media, baixa.
+- A API aceita somente os seguintes valores em `status`: aberto, em_andamento, fechado.
+
+## Padronização das respostas
+
+### Dados inválidos — HTTP 400
+
+Quando os dados enviados no cadastro ou na atualização não passam pelas validações, a API retorna uma mensagem geral e os erros identificados por campo.
+
+Exemplo:
+
+{
+    "message": "Dados inválidos.",
+    "errors": {
+        "titulo": "Campo obrigatório.",
+        "prioridade": "Use um dos seguintes valores: baixa, media, alta."
+    }
+}
+
+### Chamado não encontrado — HTTP 404
+
+Quando uma consulta, atualização ou exclusão utiliza um ID inexistente, a API retorna:
+
+{
+    "message": "Chamado não encontrado"
+}
+
+As operações recusadas por dados inválidos não devem cadastrar nem alterar registros no banco de dados.
+
 
 ## Exemplo de cadastro
 
 Requisição:
 
-```http
-POST http://127.0.0.1:5000/chamados
-Content-Type: application/json
-
+```
 {
   "titulo": "Impressora sem conexão",
   "descricao": "A impressora do laboratório não aparece na rede.",
@@ -97,7 +132,7 @@ Content-Type: application/json
 
 Resposta (`201 Created`):
 
-```json
+```
 {
   "descricao": "A impressora do laboratório não aparece na rede.",
   "id": 1,
@@ -110,12 +145,9 @@ Resposta (`201 Created`):
 
 ## Exemplo de atualização
 
-Requisição (`PUT /chamados/{id}`, trocando `{id}` pelo id retornado no cadastro):
+Requisição (`PUT /chamados/{id}`, colocando`{id}` pelo id retornado no cadastro):
 
-```http
-PUT http://127.0.0.1:5000/chamados/1
-Content-Type: application/json
-
+```
 {
   "titulo": "Impressora sem conexão",
   "descricao": "A impressora do laboratório não aparece na rede.",

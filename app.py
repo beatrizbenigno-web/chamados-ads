@@ -3,6 +3,7 @@ from flasgger import Swagger
 
 from pathlib import Path
 from db import init_app, get_db
+from validacao_dados import validar_dados, CAMPOS_CADASTRO, CAMPOS_EDICAO, PRIORIDADES, STATUS
 
 #criando a aplicação Flask, ou seja, minha API
 app = Flask(__name__)
@@ -21,23 +22,45 @@ init_app(app)
 swagger = Swagger(app, template={
     "swagger": "2.0",
     "info": {
-        "title": "API de Chamados",
-        "version": "1.0",
-        "description": "Projeto da disciplina de ADS0021 - Desenvolvimento de APIs",
+        "title": "API de Chamados", "version": "5.0", "description": "Projeto da disciplina de ADS0021 - Desenvolvimento de APIs"},
+    "definitions": {
+        "Cadastro": {
+            "type": "object", "required": list(CAMPOS_CADASTRO),
+            "additionalProperties": False,
+            "properties": {
+                "titulo": {"type": "string", "minLength": 1},
+                "descricao": {"type": "string", "minLength": 1},
+                "solicitante": {"type": "string", "minLength": 1},
+                "prioridade": {"type": "string", "enum": list(PRIORIDADES), "example": list(PRIORIDADES)[0]}}},
+
+        "Atualização": {
+            "type": "object", "required": list(CAMPOS_EDICAO),
+            "additionalProperties": False,
+            "properties": {
+                "titulo": {"type": "string", "minLength": 1},
+                "descricao": {"type": "string", "minLength": 1},
+                "solicitante": {"type": "string", "minLength": 1},
+                "prioridade": {"type": "string", "enum": list(PRIORIDADES), "example": list(PRIORIDADES)[0]},
+                "status": {"type": "string", "enum": list(STATUS), "example": list(STATUS)[0]},
+            },
+        },
+        "Chamado": {
+            "type": "object", "required": ["id", "titulo", "descricao", "solicitante", "prioridade", "status"],
+            "additionalProperties": False,
+            "properties": {
+                "id": {"type": "integer"},
+                "titulo": {"type": "string", "minLength": 1},
+                "descricao": {"type": "string", "minLength": 1},
+                "solicitante": {"type": "string", "minLength": 1},
+                "prioridade": {"type": "string", "enum": list(PRIORIDADES), "example": list(PRIORIDADES)[0]},
+                "status": {"type": "string", "enum": list(STATUS), "example": list(STATUS)[0]},
+            },
+        },
     },
 })
-
 # configurando a API para retornar os caracteres especiais corretamente
 app.json.ensure_ascii = False
 
-def validar_dados(dados, campos):
-    if not isinstance(dados, dict):
-        return "Envie um objeto JSON"
-    for campo in campos:
-        valor = dados.get(campo, None)
-        if not isinstance(valor, str) or not valor.strip():
-            return f"O campo {campo} está vazio. Por favor, preencha"
-    return None
 '''
 Rotas da aplicação
 '''
@@ -68,8 +91,7 @@ def create_chamado():
     """Cadastrar Chamado
     Esta rota cadastra os chamados na API. O id é gerado pela API e o status inicial é "aberto".
     ---
-    tags:
-      - Chamados
+    tags: [Chamados]
     consumes:
       - application/json
     parameters:
@@ -77,6 +99,7 @@ def create_chamado():
         in: body
         required: true
         schema: 
+            $ref: '#/definitions/Cadastro'
             type: object
             required: ["titulo", "descricao", "solicitante", "prioridade"]
             properties:
@@ -95,16 +118,22 @@ def create_chamado():
     responses:
         201:
             description: Chamado criado.
+            schema:
+                $ref: '#/definitions/Chamado'
+
+        400:
+            description: Dados inválidos.
+          
     """
 
     #obtemos conteudo enviado via post -> lembrar de importar o request
-    dados = request.get_json(silent=True)  #silent=True evita que o flask retorne erro caso não seja enviado um json
+    dados = request.get_json(silent=True)
 
     #validar os dados
-    erro = validar_dados(dados, ["titulo", "descricao", "solicitante", "prioridade"])
+    erros = validar_dados(dados, CAMPOS_CADASTRO)
 
-    if erro: 
-        return {"mensagem": erro}, 400
+    if erros: 
+        return {"message": "Dados inválidos","errors": erros}, 400
 
     db = get_db()
 
@@ -127,11 +156,14 @@ def read_chamados():
     """Listar chamados
     Retorna todos os chamados cadastrados. Sem registros, retorna uma lista vazia.
     ---
-    tags:
-      - Chamados
+    tags: [Chamados]
     responses:
       200:
         description: Lista de chamados (vazia quando não há registros).
+        schema:
+          type: array
+          items:
+            $ref: '#/definitions/Chamado'
     """
     db = get_db()
     linhas = db.execute("SELECT * FROM chamados ORDER BY id").fetchall()
@@ -142,10 +174,9 @@ def read_chamados():
 @app.get("/chamados/<int:chamado_id>")
 def read_chamado_by_id(chamado_id):
     """Consultar chamado por id
-    Retorna o chamado que tem o id informado no caminho.
+    Retorna o chamado que tem o id informado.
     ---
-    tags:
-      - Chamados
+    tags: [Chamados]
     parameters:
       - name: chamado_id
         in: path
@@ -154,6 +185,8 @@ def read_chamado_by_id(chamado_id):
     responses:
       200:
         description: Chamado encontrado.
+        schema:
+          $ref: '#/definitions/Chamado'
       404:
         description: Chamado não encontrado.
     """
@@ -162,7 +195,7 @@ def read_chamado_by_id(chamado_id):
         "SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
 
     if chamado is None:
-        return {"mensagem": "Chamado não encontrado"}, 404
+        return {"message": "Chamado não encontrado"}, 404
 
     return dict(chamado), 200
 
@@ -171,8 +204,7 @@ def update_chamado(chamado_id):
     """Atualizar chamado
     Atualiza os campos editáveis de um chamado. O id é preservado.
     ---
-    tags:
-      - Chamados
+    tags: [Chamados]
     consumes:
       - application/json
     parameters:
@@ -184,6 +216,7 @@ def update_chamado(chamado_id):
         in: body
         required: true
         schema:
+          $ref: '#/definitions/Atualização'
           type: object
           required: ["titulo", "descricao", "solicitante", "status", "prioridade"]
           properties:
@@ -205,17 +238,20 @@ def update_chamado(chamado_id):
     responses:
       200:
         description: Chamado atualizado, com o mesmo id.
+        schema:
+          $ref: '#/definitions/Chamado'
+      400:
+        description: Dados inválidos.
+
       404:
         description: Chamado não encontrado.
     """
     #1 - localizar o chamado que o us/cliente quer editar
     dados = request.get_json(silent=True)
-    erro = validar_dados(
-        dados, ["titulo", "descricao", "solicitante", "prioridade", "status"]
-    )
+    erros = validar_dados(dados, CAMPOS_EDICAO)
 
-    if erro:
-        return {"mensagem": erro}, 400
+    if erros:
+        return {"message": "Dados inválidos","errors": erros}, 400
 
     db = get_db()
     with db:
@@ -234,7 +270,7 @@ def update_chamado(chamado_id):
         )
 
     if cursor.rowcount == 0:
-        return {"mensagem": "Chamado não encontrado"}, 404
+        return {"message": "Chamado não encontrado"}, 404
 
     chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
 
@@ -245,8 +281,7 @@ def delete_chamado(chamado_id):
    """Excluir chamado
     Remove o chamado que tem o id informado.
     ---
-    tags:
-      - Chamados
+    tags: [Chamados]
     parameters:
       - name: chamado_id
         in: path
@@ -255,8 +290,10 @@ def delete_chamado(chamado_id):
     responses:
       204:
         description: Chamado excluído (sem corpo).
+      
       404:
         description: Chamado não encontrado.
+    
     """
    
    # localizar o chamado que o us/cliente quer deletar
@@ -267,7 +304,7 @@ def delete_chamado(chamado_id):
         )
 
    if cursor.rowcount == 0:
-        return {"mensagem": "Chamado não encontrado"}, 404
+        return {"message": "Chamado não encontrado"}, 404
 
    return "", 204
 
