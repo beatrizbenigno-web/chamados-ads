@@ -60,7 +60,7 @@ Com o servidor em execução, acesse:
 
 | Método | Rota | Descrição | Resposta |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/` | Rota inicial | `200` com `{"message": "API de chamados em funcionamento"}` |
+| `GET` | `/` | Rota inicial | `200` com `{"mensagem": "API de chamados em funcionamento"}` |
 | `POST` | `/chamados` | Cadastra um chamado | `201` com o chamado criado ou `400` para dados inválidos |
 | `GET` | `/chamados` | Lista todos os chamados | `200` com um array JSON (`[]` se vazio) |
 | `GET` | `/chamados/{id}` | Consulta um chamado pelo id | `200` com o chamado ou `404` se não encontrado` |
@@ -71,24 +71,27 @@ Os dados são armazenados localmente em SQLite (`instance/chamados.sqlite`) e pe
 
 ### Campos e validação
 
-- **Cadastro de chamados**: O cadastro é realizado pela rota POST /chamados.
-- Os seguintes campos são obrigatórios: titulo, descricao, solicitante e prioridade.
-- O ID é gerado automaticamente pelo banco de dados, e o status inicial é definido como aberto.
-- O cliente não deve enviar os campos id ou status no cadastro.
+### Campos e validação
 
-- **Atualização**: A atualização é realizada pela rota PUT /chamados/{id}.
-- Os seguintes campos são obrigatórios: titulo, descricao, solicitante, status e prioridade.
-- O ID deve ser informado na URL e não pode ser alterado. Todos os campos obrigatórios devem ser enviados na atualização.
+- **Cadastro de chamados**: realizado pela rota `POST /chamados`.
+  - Campos obrigatórios: `titulo`, `descricao`, `solicitante` e `prioridade`.
+  - O `id` é gerado automaticamente pelo banco de dados, e o `status` inicial é definido como `aberto`.
+  - O cliente não deve enviar os campos `id` ou `status` no cadastro.
 
-- Nas operações de cadastro e atualização, a API verifica:
-Presença dos campos obrigatórios.
-Valores nulos.
-Tipos de dados incorretos.
-Textos vazios ou contendo somente espaços.
-Campos extras não são aceitos.
+- **Atualização de chamados**: realizada pela rota `PUT /chamados/{id}`.
+  - Campos obrigatórios: `titulo`, `descricao`, `solicitante`, `status` e `prioridade`.
+  - O `id` deve ser informado na URL e não pode ser alterado. Todos os campos obrigatórios devem ser enviados na atualização.
 
-- A API aceita somente os seguintes valores em `prioridade`: alta, media, baixa.
-- A API aceita somente os seguintes valores em `status`: aberto, em_andamento, fechado.
+- **Validações gerais**: nas operações de cadastro e atualização, a API verifica:
+  - Presença dos campos obrigatórios.
+  - Valores nulos.
+  - Tipos de dados incorretos.
+  - Textos vazios ou contendo somente espaços.
+  - Campos extras não são aceitos.
+
+- **Valores aceitos**:
+  - `prioridade`: `alta`, `media`, `baixa`.
+  - `status`: `aberto`, `em_andamento`, `fechado`.
 
 ## Padronização das respostas
 
@@ -97,7 +100,7 @@ Campos extras não são aceitos.
 Quando os dados enviados no cadastro ou na atualização não passam pelas validações, a API retorna uma mensagem geral e os erros identificados por campo.
 
 Exemplo:
-
+```
 {
     "message": "Dados inválidos.",
     "errors": {
@@ -105,6 +108,7 @@ Exemplo:
         "prioridade": "Use um dos seguintes valores: baixa, media, alta."
     }
 }
+```
 
 ### Chamado não encontrado — HTTP 404
 
@@ -134,12 +138,12 @@ Resposta (`201 Created`):
 
 ```
 {
-  "descricao": "A impressora do laboratório não aparece na rede.",
   "id": 1,
-  "prioridade": "media",
-  "solicitante": "Ana",
-  "status": "aberto",
   "titulo": "Impressora sem conexão"
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media",
+  "status": "aberto",
 }
 ```
 

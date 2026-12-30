@@ -58,8 +58,20 @@ swagger = Swagger(app, template={
         },
     },
 })
-# configurando a API para retornar os caracteres especiais corretamente
+
+# configurando a API para retornar os caracteres especiais corretamente e na ordem 
 app.json.ensure_ascii = False
+app.json.sort_keys = False
+
+def formatar_chamado(chamado):
+    return {
+        "id": chamado["id"],
+        "titulo": chamado["titulo"],
+        "descricao": chamado["descricao"],
+        "solicitante": chamado["solicitante"],
+        "prioridade": chamado["prioridade"],
+        "status": chamado["status"]
+    }
 
 '''
 Rotas da aplicação
@@ -147,7 +159,7 @@ def create_chamado():
     chamado = db.execute("SELECT * FROM chamados WHERE id = ?",(cursor.lastrowid,)).fetchone()
     
     # retorna o chamado criado e o status code: 201
-    return dict(chamado), 201
+    return formatar_chamado(chamado), 201
 
 #aqui vamos criar a rota para listar todos os chamados
 
@@ -167,7 +179,7 @@ def read_chamados():
     """
     db = get_db()
     linhas = db.execute("SELECT * FROM chamados ORDER BY id").fetchall()
-    return [dict(linha) for linha in linhas], 200
+    return [formatar_chamado(linha) for linha in linhas], 200
 
 #nesse endpoint vamos criar a rota para buscar um chamado pelo id
 
@@ -197,7 +209,7 @@ def read_chamado_by_id(chamado_id):
     if chamado is None:
         return {"message": "Chamado não encontrado"}, 404
 
-    return dict(chamado), 200
+    return formatar_chamado(chamado), 200
 
 @app.put("/chamados/<int:chamado_id>")
 def update_chamado(chamado_id):
@@ -274,7 +286,7 @@ def update_chamado(chamado_id):
 
     chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
 
-    return dict(chamado), 200
+    return formatar_chamado(chamado), 200
 
 @app.delete("/chamados/<int:chamado_id>")
 def delete_chamado(chamado_id):
