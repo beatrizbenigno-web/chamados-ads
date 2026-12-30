@@ -71,8 +71,6 @@ Os dados são armazenados localmente em SQLite (`instance/chamados.sqlite`) e pe
 
 ### Campos e validação
 
-### Campos e validação
-
 - **Cadastro de chamados**: realizado pela rota `POST /chamados`.
   - Campos obrigatórios: `titulo`, `descricao`, `solicitante` e `prioridade`.
   - O `id` é gerado automaticamente pelo banco de dados, e o `status` inicial é definido como `aberto`.
@@ -89,7 +87,7 @@ Os dados são armazenados localmente em SQLite (`instance/chamados.sqlite`) e pe
   - Textos vazios ou contendo somente espaços.
   - Campos extras não são aceitos.
 
-- **Valores aceitos**:
+- **Valores aceitos nos campos Prioridade e Status**:
   - `prioridade`: `alta`, `media`, `baixa`.
   - `status`: `aberto`, `em_andamento`, `fechado`.
 
